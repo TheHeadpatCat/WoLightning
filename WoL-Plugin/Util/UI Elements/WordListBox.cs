@@ -76,14 +76,14 @@ namespace WoLightning.WoL_Plugin.Util.UI_Elements
 
             ImGui.Spacing();
 
-            if (Input.Length == 0) ImGui.BeginDisabled();
-
             string addButtonText = Index == -1 ? "Add new Word" : "Save Changes";
             if (existsAlready)
             {
                 addButtonText = "Word already exists!";
                 ImGui.BeginDisabled();
             }
+
+            if(!existsAlready && Input.Length == 0) ImGui.BeginDisabled();
 
             if (ImGui.Button($"{addButtonText}##{Name}Add", new Vector2(ImGui.GetWindowWidth() / 2 - 15, 35)))
             {
@@ -117,7 +117,7 @@ namespace WoLightning.WoL_Plugin.Util.UI_Elements
 
                 changed = true;
             }
-            if (Input.Length == 0 || existsAlready) ImGui.EndDisabled();
+            if (Input.Length == 0) ImGui.EndDisabled();
             ImGui.SameLine();
 
             if (Index == -1) ImGui.BeginDisabled();
@@ -174,7 +174,7 @@ namespace WoLightning.WoL_Plugin.Util.UI_Elements
                         Input = item.Word;
                         Punctuation = item.NeedsPunctuation;
                         ProperCase = item.NeedsProperCase;
-                        currentOptions = new(item.ShockOptions.toSimpleArray());
+                        currentOptions = new(item.ShockOptions);
                         optionsEditor.Options = currentOptions;
                         existsAlready = false;
                     }

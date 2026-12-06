@@ -435,6 +435,9 @@ namespace WoLightning.Clients.Pishock
         public async void SendRequest(ShockOptions Options)
         {
 
+            if (Options.ShockersPishock.Count == 0)
+                return;
+
             #region Validation
             if (Plugin.Authentification.PishockName.Length < 3
                 || Plugin.Authentification.PishockApiKey.Length < 16)
