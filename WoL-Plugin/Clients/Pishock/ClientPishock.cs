@@ -434,21 +434,17 @@ namespace WoLightning.Clients.Pishock
         /// <param name="Options">The Options to use.</param>
         public async void SendRequest(ShockOptions Options)
         {
-
-            if (Options.ShockersPishock.Count == 0)
-                return;
-
             #region Validation
-            if (Plugin.Authentification.PishockName.Length < 3
-                || Plugin.Authentification.PishockApiKey.Length < 16)
-            {
-                Logger.Log(3, " -> Aborted due to invalid Account Settings!");
-                return;
-            }
 
             if (Plugin.IsFailsafeActive)
             {
                 Logger.Log(3, " -> Blocked request due to failsafe mode!");
+                return;
+            }
+
+            if (Options.ShockersPishock.Count == 0)
+            {
+                Logger.Log(3, " -> No Pishock Shockers assigned, discarding!");
                 return;
             }
 
@@ -458,9 +454,10 @@ namespace WoLightning.Clients.Pishock
                 return;
             }
 
-            if (Options.ShockersPishock.Count == 0)
+            if (Plugin.Authentification.PishockName.Length < 3
+                || Plugin.Authentification.PishockApiKey.Length < 16)
             {
-                Logger.Log(3, " -> No Pishock Shockers assigned, discarding!");
+                Logger.Log(3, " -> Aborted due to invalid Account Settings!");
                 return;
             }
             #endregion

@@ -13,16 +13,13 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Misc
     public class UseMount : RuleBase
     {
         override public string Name { get; } = "Mount up";
-        override public string Description { get; } = "Triggers whenever you use a Mount or ride Pillion.";
+        override public string Description { get; } = "Triggers whenever you use a Mount, continues until you get off.";
         override public RuleCategory Category { get; } = RuleCategory.Misc;
-        override public bool hasExtraButton { get; } = true;
-
-        public bool IncludePillion { get; set; } = true;
 
         [JsonIgnore] bool isMounted = false;
-        [JsonIgnore] bool isMountedPillion = false;
         [JsonIgnore] TimerPlus isMountedTimer = new();
         [JsonIgnore] int SafetyStop = 0;
+        [JsonIgnore] int MaxSafetyStop = 25;
 
         [JsonConstructor]
         public UseMount() { }
@@ -50,13 +47,11 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Misc
         {
             try
             {
-                //Logger.Log(3, flag.ToString());
                 if (flag == ConditionFlag.Mounted) isMounted = value;
-                else if (flag == ConditionFlag.RidingPillion) isMountedPillion = value;
                 else return;
 
 
-                if ((isMounted || (IncludePillion && isMountedPillion)) && !isMountedTimer.Enabled)
+                if (isMounted  && !isMountedTimer.Enabled)
                 {
                     isMountedTimer.Interval = ShockOptions.Cooldown + ShockOptions.Duration * 1000 + 3000;
                     isMountedTimer.Start();
@@ -71,7 +66,7 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Misc
 
         private void shockUntilUnmount(object? sender, ElapsedEventArgs? e)
         {
-            if ((!isMounted && (!isMountedPillion && IncludePillion)) || SafetyStop >= 10)
+            if (!isMounted || SafetyStop >= MaxSafetyStop)
             {
                 isMountedTimer.Stop();
                 SafetyStop = 0;
@@ -80,17 +75,6 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Misc
 
             Trigger("You are still mounted!");
             SafetyStop += 1;
-        }
-
-        public override void DrawExtraButton()
-        {
-
-            bool includePillion = IncludePillion;
-            if (ImGui.Checkbox("Include Pillion?", ref includePillion))
-            {
-                IncludePillion = includePillion;
-                Plugin.Configuration.SaveCurrentPresetScheduled();
-            }
         }
 
     }

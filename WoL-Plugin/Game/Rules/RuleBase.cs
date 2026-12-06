@@ -91,6 +91,7 @@ namespace WoLightning.WoL_Plugin.Game.Rules
             if (overrideOptions == null)
             {
                 Logger.Log(4, "Triggering with Settings: " + ShockOptions.ToString());
+                Logger.Log(4, "Sending to " + Triggered?.GetInvocationList().Length + " subscribers");
                 Triggered?.Invoke(ShockOptions);
             }
             else
