@@ -182,6 +182,9 @@ namespace WoLightning.Clients.OpenShock
 
             if (Status != ConnectionStatusOpenShock.Connected) return;
 
+            if (Options.ShockersOpenShock.Count == 0)
+                return;
+
             #region Validation
 
             if (Plugin.IsFailsafeActive)

@@ -566,9 +566,11 @@ namespace WoLightning.WoL_Plugin.Configurations
 
             newOpt.ShockersPishock = LeashShockOptions.ShockersPishock;
             newOpt.ShockersOpenShock = LeashShockOptions.ShockersOpenShock;
+            newOpt.DevicesIntiface = LeashShockOptions.DevicesIntiface;
             newOpt.Validate();
             Plugin.ClientPishock.SendRequest(newOpt);
             Plugin.ClientOpenShock.SendRequest(newOpt);
+            Plugin.ClientIntiface.SendRequest(newOpt);
             Plugin.NotificationHandler.send($"You are too far from {Controller.Name}");
             LeashShockAmount++;
         }

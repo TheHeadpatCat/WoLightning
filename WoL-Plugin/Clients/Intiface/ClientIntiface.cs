@@ -129,6 +129,9 @@ namespace WoLightning.Clients.Intiface
         {
             #region Validation
 
+            if (options.DevicesIntiface.Count == 0)
+                return;
+
             if (Plugin.IsFailsafeActive)
             {
                 Logger.Log(3, " -> [Intiface] Blocked request due to failsafe mode!");
