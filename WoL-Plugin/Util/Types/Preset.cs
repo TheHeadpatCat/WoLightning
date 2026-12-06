@@ -85,6 +85,7 @@ namespace WoLightning.Util.Types
         public ForgetFood ForgetFood { get; set; } = new();
         public SitOnFurniture SitOnFurniture { get; set; } = new();
         public UseMount UseMount { get; set; } = new();
+        public UsePillion UsePillion { get; set; } = new();
         public FailMeld FailMeld { get; set; } = new();
         public FailCraft FailCraft { get; set; } = new();
         public FailCraftHQ FailCraftHQ { get; set; } = new();
@@ -101,18 +102,19 @@ namespace WoLightning.Util.Types
                 CreatorFullName = Plugin.LocalPlayer.getFullName();
             }
 
-            foreach (
-                var property in this.GetType().GetProperties())
+            foreach (var property in this.GetType().GetProperties())
             {
                 if (property.PropertyType.BaseType == typeof(RuleBase))
                 {
                     try
                     {
-                        if (Rules.Contains((RuleBase)property.GetValue(this, null)!)) continue;
+                        //if (Rules.Contains((RuleBase)property.GetValue(this, null)!)) continue; somehow this broke preset swapping? one day i'll actually take the time to figure out why it was here.
+                        
                         RuleBase r = (RuleBase)property.GetValue(this, null)!;
                         r.setPlugin(Plugin);
                         Rules.Add(r);
                         r.ShockOptions.Validate();
+
                         r.Triggered += Plugin.ClientPishock.SendRequest;
                         r.Triggered += Plugin.ClientOpenShock.SendRequest;
                         r.Triggered += Plugin.ClientIntiface.SendRequest;
@@ -160,6 +162,7 @@ namespace WoLightning.Util.Types
                     rule.Stop();
                     rule.Triggered -= Plugin.ClientPishock.SendRequest;
                     rule.Triggered -= Plugin.ClientOpenShock.SendRequest;
+                    rule.Triggered -= Plugin.ClientIntiface.SendRequest;
                 }
             }
             catch (Exception ex)
