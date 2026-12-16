@@ -16,7 +16,7 @@ namespace WoLightning.WoL_Plugin.Game.Rules.PVE
     {
         public override string Name { get; } = "Have low MP";
 
-        public override string Description { get; } = "Triggers repeatedly when you have low MP";
+        public override string Description { get; } = "Triggers repeatedly when you have low MP. (Unless dead)";
         public override RuleCategory Category { get; } = RuleCategory.PVE;
         public override bool hasExtraButton { get; } = true;
 
@@ -67,7 +67,10 @@ namespace WoLightning.WoL_Plugin.Game.Rules.PVE
 
             CheckMs = CheckInterval * 1000;
 
-            if (Player.CurrentMp >= (TriggerThreshold * 100))
+            if (Player.IsDead || Player.MaxMp == 0)
+                return;
+
+            if (Player.CurrentMp >= Player.MaxMp * (TriggerThreshold / 100f))
                 return;
             
 

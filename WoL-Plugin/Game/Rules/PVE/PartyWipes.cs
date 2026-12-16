@@ -13,8 +13,10 @@ namespace WoLightning.WoL_Plugin.Game.Rules.PVE
         override public string Description { get; } = "Triggers whenever the entire Party dies.";
         override public RuleCategory Category { get; } = RuleCategory.PVE;
 
+        [JsonIgnore] int currentPartySize = 0;
         [JsonIgnore] bool[] DeadPlayerIndex = [false, false, false, false, false, false, false, false]; //how do i polyfill
         [JsonIgnore] bool isTriggered = false;
+        [JsonIgnore] int runCheckIn = 0;
 
         [JsonConstructor]
         public PartyWipes() { }
@@ -40,7 +42,28 @@ namespace WoLightning.WoL_Plugin.Game.Rules.PVE
         {
             try
             {
-                if (Service.ObjectTable.LocalPlayer == null || Service.PartyList == null || Service.PartyList.Length == 0 || !Service.ObjectTable.LocalPlayer.StatusFlags.HasFlag(Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat)) { return; }
+                runCheckIn--;
+
+                if (runCheckIn > 0)
+                    return;
+
+                runCheckIn = 180;
+
+                if (Service.ObjectTable.LocalPlayer == null || 
+                    Service.PartyList == null || 
+                    Service.PartyList.Length == 0 || 
+                    !Service.ObjectTable.LocalPlayer.StatusFlags.HasFlag(Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat)) 
+                    return;
+
+
+                if(Service.PartyList.Count != currentPartySize)
+                {
+                    DeadPlayerIndex = [false, false, false, false, false, false, false, false];
+                    currentPartySize = Service.PartyList.Count;
+                    isTriggered = false;
+                    return;
+                }
+
 
                 int i = -1;
                 foreach (var Player in Service.PartyList)
@@ -50,13 +73,37 @@ namespace WoLightning.WoL_Plugin.Game.Rules.PVE
                     var PlayerObject = Player.GameObject;
                     if (PlayerObject == null) continue;
 
-                    if (PlayerObject.IsDead && !DeadPlayerIndex[i]) { DeadPlayerIndex[i] = true; } //player died
-                    if (!PlayerObject.IsDead && DeadPlayerIndex[i]) { DeadPlayerIndex[i] = false; isTriggered = false; } //player got revived - somehow
-                    if (!isTriggered && DeadPlayerIndex.All((x) => x == true)) { Trigger("The party is wiped!"); isTriggered = true; } //everyone is dead and we havent triggered the shock
+                    //player is dead
+                    if (PlayerObject.IsDead && !DeadPlayerIndex[i]) { 
+                        DeadPlayerIndex[i] = true; 
+                    }
+
+                    //player got revived - somehow
+                    if (!PlayerObject.IsDead && DeadPlayerIndex[i]) { 
+                        DeadPlayerIndex[i] = false; 
+                        isTriggered = false; 
+                    }
                 }
+
+                if (!isTriggered)
+                {
+                    int deadAmount = 0;
+                    foreach (var deadPlayer in DeadPlayerIndex)
+                    {
+                        if (deadPlayer) deadAmount++;
+                    }
+
+                    if (deadAmount < currentPartySize)
+                        return;
+
+                    Trigger("The party is wiped!");
+                    isTriggered = true;
+                }
+
             }
             catch (Exception e) { Logger.Error(Name + " Check() failed."); Logger.Error(e.Message); if (e.StackTrace != null) Logger.Error(e.StackTrace); }
         }
+
 
     }
 }

@@ -214,6 +214,7 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Social
             if (ImGui.Checkbox("##HearWordsEnabled", ref enabled))
             {
                 IsEnabled = enabled;
+                setEnabled(enabled);
                 Plugin.Configuration.SaveCurrentPreset();
             }
 

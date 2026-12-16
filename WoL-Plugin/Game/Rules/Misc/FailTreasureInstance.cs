@@ -51,7 +51,7 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Misc
         {
             if (!IsRunning) return;
             IsRunning = false;
-            Service.ToastGui.QuestToast += Check;
+            Service.ToastGui.QuestToast -= Check;
         }
 
         private void Check(ref SeString messageE, ref QuestToastOptions options, ref bool isHandled)

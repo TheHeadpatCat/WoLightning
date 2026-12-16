@@ -237,6 +237,7 @@ namespace WoLightning.WoL_Plugin.Game.Rules.Social
             if (ImGui.Checkbox("##BannedWordsEnabled", ref enabled))
             {
                 IsEnabled = enabled;
+                setEnabled(enabled);
                 Plugin.Configuration.SaveCurrentPreset();
             }
 

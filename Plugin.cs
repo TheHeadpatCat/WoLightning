@@ -44,7 +44,7 @@ public sealed class Plugin : IDalamudPlugin
     private const string OpenShockRemote = "/wolremote";
     private const string SwapPreset = "/wolpreset";
 
-    public static readonly Version CurrentVersion = new(7, 9, 6, 'b');
+    public static readonly Version CurrentVersion = new(7, 9, 7, 'b');
 
     public const string randomKey = "Currently Unused";
 
@@ -130,10 +130,6 @@ public sealed class Plugin : IDalamudPlugin
         Service.PluginLog.Verbose("Finished initializing Plugin.");
     }
 
-    ~Plugin()
-    {
-        Dispose();
-    }
 
 
     private void OnUpdate(IFramework framework)
@@ -276,23 +272,21 @@ public sealed class Plugin : IDalamudPlugin
     public void OnLogout(int type, int code)
     {
         EmoteReaderHooks.Dispose();
+        ActionReaderHooks.Dispose();
         ClientWebserver.Dispose();
 
         Configuration.Dispose();
         Authentification.Dispose();
         ConfigWindow.SetConfiguration(null);
+        ControlSettings.Dispose();
+
+        ClientPishock.Dispose();
+        ClientOpenShock.Dispose();
+        ClientIntiface.Dispose();
     }
 
     public void Dispose()
     {
-        /* Old Way
-        if (MainWindow != null) WindowSystem.RemoveWindow(MainWindow);
-        if (ConfigWindow != null) WindowSystem.RemoveWindow(ConfigWindow);
-        if (DebugWindow != null) WindowSystem.RemoveWindow(DebugWindow);
-        if (ControlWindow != null) WindowSystem.RemoveWindow(ControlWindow);
-        if (BufferWindow != null && WindowSystem.Windows.Contains(BufferWindow)) WindowSystem?.RemoveWindow(BufferWindow);
-        */
-
         WindowSystem.RemoveAllWindows();
 
         MainWindow?.Dispose();
@@ -319,6 +313,18 @@ public sealed class Plugin : IDalamudPlugin
         Service.CommandManager.RemoveHandler(OpenConfigFolder);
         Service.CommandManager.RemoveHandler(OpenShockRemote);
         Service.CommandManager.RemoveHandler(SwapPreset);
+        Service.CommandManager.RemoveHandler(CommandOpenConfig);
+
+
+        Service.PluginInterface.UiBuilder.Draw -= DrawUI;
+
+        Service.PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUI;
+        Service.PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUI;
+
+        Service.Framework.Update -= OnUpdate;
+
+        Service.ClientState.Login -= OnLogin;
+        Service.ClientState.Logout -= OnLogout;
     }
 
     private void OnCommand(string command, string args)

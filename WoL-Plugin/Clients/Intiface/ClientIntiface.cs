@@ -188,7 +188,7 @@ namespace WoLightning.Clients.Intiface
                 else
                 {
                     Logger.Log(4, $"[Intiface] Index [{Device.Index}] has a running task. Comparing...");
-                    if (running.Intensity < options.Intensity / 100.0) return;
+                    if (running.Intensity > options.Intensity / 100.0) return;
                     if (running.Duration - running.Timer.TimeLeft < options.getDurationOpenShock()) return;
                     running.IsCancelled = true;
                     Logger.Log(4, $"-> [Intiface] Task is shorter and weaker than new task. Overriding...");
